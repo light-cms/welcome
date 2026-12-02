@@ -1,4 +1,10 @@
 [tools]
+biome = "latest"
 bun = "latest"
 neonctl = "latest"
 node = "latest"
+sops = "latest"
+
+
+[tasks.deploy]
+run = "bun run deploy"

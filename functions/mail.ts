@@ -17,7 +17,10 @@ export default {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 
-		if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+		if (
+			request.method === "GET" &&
+			(url.pathname === "/" || url.pathname === "/health")
+		) {
 			return new Response(JSON.stringify({ ok: true }), {
 				headers: { "content-type": "application/json" },
 			});
@@ -36,16 +39,28 @@ export default {
 
 		const to = typeof body.to === "string" ? body.to : undefined;
 		if (!to) {
-			return new Response(JSON.stringify({ ok: false, error: "missing `to`" }), {
-				status: 400,
-				headers: { "content-type": "application/json" },
-			});
+			return new Response(
+				JSON.stringify({ ok: false, error: "missing `to`" }),
+				{
+					status: 400,
+					headers: { "content-type": "application/json" },
+				},
+			);
 		}
 
-		const subject = typeof body.subject === "string" ? body.subject : "Hello from LightCMS";
-		const text = typeof body.text === "string" ? body.text : typeof body.message === "string" ? body.message : "Hi there!";
+		const subject =
+			typeof body.subject === "string" ? body.subject : "Hello from LightCMS";
+		const text =
+			typeof body.text === "string"
+				? body.text
+				: typeof body.message === "string"
+					? body.message
+					: "Hi there!";
 		const html = typeof body.html === "string" ? body.html : undefined;
-		const from = typeof body.from === "string" ? body.from : process.env.SMTP_MAIL;
+		const rawFrom =
+			typeof body.from === "string" ? body.from : process.env.SMTP_MAIL;
+		const from =
+			rawFrom && !rawFrom.includes("<") ? `LightCMS <${rawFrom}>` : rawFrom;
 
 		try {
 			const info = await transporter.sendMail({
@@ -57,7 +72,11 @@ export default {
 			});
 
 			return new Response(
-				JSON.stringify({ ok: true, messageId: info.messageId, accepted: info.accepted }),
+				JSON.stringify({
+					ok: true,
+					messageId: info.messageId,
+					accepted: info.accepted,
+				}),
 				{ headers: { "content-type": "application/json" } },
 			);
 		} catch (err) {
